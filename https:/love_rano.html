@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>أحبك رنو للجوال</title>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: #a0e0ff;
+    font-family: Arial, sans-serif;
+    touch-action: none;
+  }
+  #gameArea {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+  }
+  #character {
+    position: absolute;
+    bottom: 0;
+    left: 50px;
+    width: 60px;
+    height: 60px;
+    background: url('https://i.imgur.com/8QxjF8U.png') no-repeat center/contain;
+  }
+  .box {
+    position: absolute;
+    bottom: 0;
+    width: 60px;
+    height: 60px;
+    background: orange;
+    border: 2px solid #cc6600;
+  }
+  #message {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 24px;
+    color: red;
+    font-weight: bold;
+  }
+  .heart {
+    position: absolute;
+    color: red;
+    font-size: 24px;
+    animation: floatUp 1s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-50px); }
+  }
+</style>
+</head>
+<body>
+<div id="gameArea">
+  <div id="character"></div>
+  <div class="box" style="left:200px;"></div>
+  <div class="box" style="left:350px;"></div>
+  <div id="message"></div>
+</div>
+
+<audio id="jumpSound" src="https://www.soundjay.com/button/sounds/button-16.mp3"></audio>
+<audio id="hitSound" src="https://www.soundjay.com/button/sounds/button-09.mp3"></audio>
+
+<script>
+const character = document.getElementById('character');
+const gameArea = document.getElementById('gameArea');
+const jumpSound = document.getElementById('jumpSound');
+const hitSound = document.getElementById('hitSound');
+const message = document.getElementById('message');
+
+let position = 0;
+let isJumping = false;
+let velocity = 0;
+let gravity = 2;
+let characterLeft = 50;
+
+const boxes = document.querySelectorAll('.box');
+
+function createHeart(x, y) {
+  const heart = document.createElement('div');
+  heart.className = 'heart';
+  heart.style.left = x + 'px';
+  heart.style.top = y + 'px';
+  heart.innerText = '❤️ أحبك';
+  gameArea.appendChild(heart);
+  setTimeout(() => heart.remove(), 1000);
+}
+
+function jump() {
+  if(isJumping) return;
+  isJumping = true;
+  velocity = 25;
+  jumpSound.play();
+  message.innerText = 'أحبك رنو';
+  setTimeout(()=>{message.innerText='';}, 800);
+}
+
+function update() {
+  position += velocity;
+  velocity -= gravity;
+  if(position <= 0) {
+    position = 0;
+    isJumping = false;
+    velocity = 0;
+  }
+  character.style.bottom = position + 'px';
+  character.style.left = characterLeft + 'px';
+
+  // تحقق إذا ضرب الصناديق
+  boxes.forEach(box => {
+    const boxLeft = parseInt(box.style.left);
+    if(characterLeft + 60 > boxLeft && characterLeft < boxLeft + 60 && position < 60) {
+      hitSound.play();
+      createHeart(boxLeft, 0);
+    }
+  });
+
+  requestAnimationFrame(update);
+}
+
+update();
+
+// تحكمات للجوال: لمس الشاشة للقفز وتحريك الشخصية حسب موقع اللمس
+gameArea.addEventListener('touchstart', (e) => {
+  jump();
+  const touchX = e.touches[0].clientX;
+  if(touchX > window.innerWidth / 2) {
+    characterLeft += 30; // يمين
+  } else {
+    characterLeft -= 30; // يسار
+  }
+});
+</script>
+</body>
+</html>
